@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<meta name="description" content="SOUL//SIGNAL: Ghost Protocol — an original anime-inspired cybersecurity social deduction game.">
+<title>SOUL//SIGNAL — Ghost Protocol: Afterimage</title>
+<link rel="icon" href="assets/sigil.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain"></div>
+<header class="topbar">
+  <a class="logo" href="#"><span class="sigil">魂</span> SOUL<span>//</span>SIGNAL <small>AFTERIMAGE</small></a>
+  <div class="top-actions"><span class="live"><i></i> SIMULATION ONLINE</span><button id="soundBtn" class="ghost-btn">♫ SOUND: OFF</button></div>
+</header>
+
+<main>
+<section id="intro" class="intro">
+  <div class="intro-copy">
+    <div class="eyebrow">NEO-KARAKURA // CYBER SPIRIT DIVISION</div>
+    <h1>GHOST<br><em>PROTOCOL</em></h1>
+    <p class="lead">A rogue signal is wearing a familiar face. Explore the Soul Grid, complete defensive operations, collect evidence, and expose the infiltrator before the network goes dark.</p>
+    <div class="start-panel">
+      <label for="operatorName">OPERATOR CALLSIGN</label>
+      <input id="operatorName" maxlength="14" value="KAGE_07" autocomplete="off">
+      <label for="difficulty">SIMULATION LEVEL</label>
+      <select id="difficulty"><option value="rookie">Rookie · More time, lighter pressure</option><option value="standard" selected>Standard · Balanced</option><option value="expert">Expert · Faster signal decay</option></select>
+      <button class="primary" id="startBtn">ENTER THE GRID <b>↗</b></button>
+    </div>
+    <div class="feature-strip"><span>01 / INVESTIGATE</span><span>02 / DEFEND</span><span>03 / DEDUCE</span></div>
+  </div>
+  <div class="hero-art"><div class="moon"></div><div class="torii"><i></i><b></b><u></u></div><div class="spirit spirit-a">影</div><div class="spirit spirit-b">魂</div><div class="hero-caption">THE GRID REMEMBERS EVERYTHING.</div><div class="hero-code">01010011<br>01001111<br>01010101<br>01001100</div></div>
+  <div class="intro-foot"><span>ORIGINAL FICTIONAL UNIVERSE</span><span>INSPIRED BY ANIME ATMOSPHERE + SOCIAL DEDUCTION GAMES</span></div>
+</section>
+
+<section id="game" class="game hidden">
+  <div class="mission-head">
+    <div><div class="eyebrow" id="chapterLabel">CHAPTER 01 // THE FIRST ECHO</div><h2 id="missionTitle">The <em>Haunted Relay</em></h2><p id="missionSub">Find the rogue signal hidden among the crew.</p></div>
+    <div class="top-stats">
+      <div><small>DATA SHARDS</small><b id="shards">0/5</b></div>
+      <div><small>INTEGRITY</small><b id="integrity">100%</b></div>
+      <div><small>THREAT</small><b id="threat" class="threat-low">LOW</b></div>
+      <div><small>ELAPSED</small><b id="timer">00:00</b></div>
+    </div>
+  </div>
+
+  <div class="game-grid">
+    <section class="play-column">
+      <div class="map-frame">
+        <canvas id="world" width="1000" height="650" aria-label="Top-down playable game map"></canvas>
+        <div class="map-topline"><span>SECTOR: <b id="sectorName">KARAKURA EAST</b></span><span id="mapStatus">SIGNAL STABLE</span></div>
+        <div class="map-controls">MOVE <b>WASD / ARROWS</b> <i></i> INTERACT <b>E</b> <i></i> PAUSE <b>ESC</b></div>
+      </div>
+      <div class="action-bar">
+        <button id="interactBtn">◎ INTERACT</button>
+        <button id="mapBtn">⌖ MAP INTEL</button>
+        <button id="journalBtn">▤ CASE FILE</button>
+        <button id="meetingBtn" class="danger-btn">⚑ EMERGENCY MEETING</button>
+      </div>
+      <div class="progress-wrap"><div class="progress-label"><span>SOUL GRID RECOVERY</span><b id="progressText">0%</b></div><div class="progress"><i id="progressFill"></i></div></div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="operator-card"><div class="avatar">影</div><div><small>ACTIVE OPERATOR</small><b id="operatorDisplay">KAGE_07</b><span>GRAY HAT // DEFENSIVE ALLY</span></div><div class="level">LV <b id="level">01</b></div></div>
+      <div class="panel-block"><div class="panel-title">MISSION OBJECTIVES <span id="objectiveCount">0/5</span></div><div id="objectives" class="objective-list"></div></div>
+      <div class="panel-block"><div class="panel-title">LIVE SIGNAL INTEL <span class="pulse-dot"></span></div><div id="intel" class="intel">A strange echo is moving through the eastern sector.</div></div>
+      <div class="panel-block"><div class="panel-title">CREW ROSTER <span id="crewCount">5 ACTIVE</span></div><div id="crewRoster" class="crew-roster"></div></div>
+      <div class="panel-block compact"><div class="panel-title">OPERATOR RECORD</div><div class="record"><span>XP <b id="xp">0</b></span><span>CLUES <b id="clueCount">0</b></span><span>WINS <b id="wins">0</b></span></div></div>
+    </aside>
+  </div>
+  <footer class="game-footer"><span>SOUL GRID SECURITY DIVISION</span><span>BUILD 2.0 // OFFLINE SINGLE-PLAYER SIMULATION</span></footer>
+</section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="dialog"><button class="close" id="closeModal">×</button><div id="modalKicker" class="eyebrow">TERMINAL ACCESS</div><h2 id="modalTitle">Defend the <em>grid</em></h2><p id="modalText"></p><div id="modalChoices" class="choices"></div><div id="modalFeedback" class="feedback"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="game.js"></script>
+</body></html>
