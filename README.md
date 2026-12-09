@@ -16,9 +16,7 @@ An original, browser-based, single-player cybersecurity social-deduction game. E
 
 ## Run locally
 
-1. Download and extract the ZIP.
-2. Open the `SOUL_SIGNAL_Ghost_Protocol_V2` folder.
-3. Double-click `index.html` to play.
+Download or clone this repository, then open `index.html` from its root in a modern browser.
 
 For local hosting, you can also run a simple static server from this folder:
 
@@ -56,9 +54,7 @@ SOUL_SIGNAL_Ghost_Protocol_V2/
 ├── game.js
 ├── README.md
 ├── DISCLAIMER.md
-├── LICENSE
-└── assets/
-    └── sigil.svg
+└── LICENSE
 ```
 
 ## Notes
