@@ -87,6 +87,7 @@ function interact(){if(!state.running||state.paused||!$("modal").classList.conta
 function openDialog(kicker,title,text,options){
  clearTimeout(taskCloseTimer);
  state.keys={};
+ $("closeModal").hidden=!state.running||state.meetingUsed;
  $("modal").classList.remove("hidden");$("modalKicker").textContent=kicker;$("modalTitle").innerHTML=title;$("modalText").textContent=text;$("modalChoices").innerHTML="";$("modalFeedback").textContent="";
  options.forEach(o=>{const b=document.createElement("button");b.textContent=o.label;b.onclick=()=>o.action(b);$("modalChoices").appendChild(b)});
 }
@@ -123,6 +124,7 @@ function finalScan(){
   [...$("modalChoices").children].forEach(x=>x.disabled=true);
   if(c.name===CREW[state.rogue]){
    state.meetingUsed=true;
+   $("closeModal").hidden=true;
    state.xp+=100;state.wins++;state.integrity=Math.min(100,state.integrity+10);$("modalFeedback").textContent="✓ ROGUE SIGNAL CONFIRMED. The Soul Grid is safe for now. +100 XP.";
    b.style.borderColor="#65d9d2";setIntel("Mission clear: "+c.name+" was the rogue signal. You contained the anomaly without harming the crew.");
    const next=document.createElement("button");next.textContent=state.map<MAPS.length-1?"UNLOCK NEXT CHAPTER →":"PLAY CAMPAIGN AGAIN";next.onclick=()=>{if(state.map<MAPS.length-1)state.map++;else state.map=0;startMission()};$("modalChoices").appendChild(next);
@@ -177,8 +179,8 @@ window.addEventListener("keydown",e=>{
   if(dialogOpen())closeDialog();else pauseGame();
   return;
  }
- if(dialogOpen()||e.target.matches("input, select, textarea, button, [contenteditable]"))return;
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(key))e.preventDefault();
+ if(dialogOpen()||(e.target instanceof HTMLElement&&e.target.matches("input, select, textarea, [contenteditable]")))return;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(key))e.preventDefault();
  state.keys[key]=true;
  if(!e.repeat&&key.toLowerCase()==="e")interact();
  if(!e.repeat&&key.toLowerCase()==="r")openMeeting();
