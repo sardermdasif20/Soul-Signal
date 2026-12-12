@@ -10,6 +10,8 @@ const MAPS=[
  {name:"RED MOON DOCK",chapter:"CHAPTER 03 // LAST TRANSMISSION",title:"The Red Moon Dock",subtitle:"Stop the final rogue transmission.",walls:[[0,0,1000,22],[0,628,1000,22],[0,0,22,650],[978,0,22,650],[300,22,18,175],[300,280,18,348],[600,22,18,150],[600,250,18,378],[800,22,18,175],[800,280,18,348]],tasks:[["DOCK RELAY",140,110,"relay"],["SHIP BLACKBOX",450,150,"blackbox"],["SIGNAL MIRROR",720,500,"mirror"],["GRID HEART",450,500,"heart"],["EXIT SEAL",900,110,"seal"]]}
 ];
 const state={running:false,paused:false,keys:{},player:{x:80,y:320,r:14,speed:3},crew:[],tasks:[],map:0,shards:0,integrity:100,threat:0,elapsed:0,xp:0,level:1,wins:0,clues:[],logs:[],rogue:2,operator:"KAGE_07",difficulty:"standard",lastTick:0,modalTask:null,meetingUsed:false};
+let frameId, taskCloseTimer;
+const dialogOpen=()=>!$("modal").classList.contains("hidden");
 const walls=()=>MAPS[state.map].walls.map(([x,y,w,h])=>({x,y,w,h}));
 function resetMission(){
  const m=MAPS[state.map];state.player={x:80,y:320,r:14,speed:3};state.shards=0;state.integrity=100;state.threat=0;state.elapsed=0;state.meetingUsed=false;
@@ -53,12 +55,12 @@ function move(){
  state.crew.forEach((c,i)=>{c.phase+=.012;if(i===state.rogue){c.x+=Math.sin(state.elapsed*.009)*.42;c.y+=Math.cos(state.elapsed*.008)*.36}else{c.x+=Math.sin(c.phase)*.24;c.y+=Math.cos(c.phase*.8)*.2}c.x=Math.max(45,Math.min(950,c.x));c.y=Math.max(45,Math.min(600,c.y))});
 }
 function tick(){
- if(!state.running||state.paused)return;
+ if(!state.running||state.paused||state.meetingUsed)return;
  state.elapsed++;move();
  const pressure=state.difficulty==="expert"?0.018:state.difficulty==="rookie"?0.006:0.011;
  if(state.elapsed%60===0){state.integrity=Math.max(0,state.integrity-pressure*100|0);state.threat=Math.min(3,Math.floor(state.elapsed/(state.difficulty==="expert"?180:300)));if(state.integrity<=0){gameOver();return}}
  if(state.elapsed%600===0){state.integrity=Math.max(0,state.integrity-4);addLog("Signal decay detected. Complete a defensive operation to stabilize the grid.");}
- updateHUD();draw();requestAnimationFrame(tick);
+ updateHUD();draw();frameId=requestAnimationFrame(tick);
 }
 function updateHUD(){
  state.level=Math.floor(state.xp/200)+1;
@@ -83,6 +85,8 @@ function nearest(){
 }
 function interact(){if(!state.running||state.paused||!$("modal").classList.contains("hidden"))return;const n=nearest();if(!n){toast("Move closer to a terminal or crew member.");return}if(n.type==="task")openTask(n.value);else{const c=n.value;const clue=c.name===CREW[state.rogue]?"Their signal timing does not match the crew movement log.":"Their activity log matches the expected patrol pattern.";if(!state.clues.includes(c.name)){state.clues.push(c.name);state.xp+=10}setIntel(c.name+": “"+(c.name===CREW[state.rogue]?"I was nowhere near the east relay.":"I completed my assigned patrol and left a clean activity trace.")+"” "+clue);updateHUD();toast("Crew testimony added to case file.");}}
 function openDialog(kicker,title,text,options){
+ clearTimeout(taskCloseTimer);
+ state.keys={};
  $("modal").classList.remove("hidden");$("modalKicker").textContent=kicker;$("modalTitle").innerHTML=title;$("modalText").textContent=text;$("modalChoices").innerHTML="";$("modalFeedback").textContent="";
  options.forEach(o=>{const b=document.createElement("button");b.textContent=o.label;b.onclick=()=>o.action(b);$("modalChoices").appendChild(b)});
 }
@@ -104,11 +108,13 @@ function openTask(task){
  }[task.kind];
  openDialog("DEFENSIVE OPERATION // "+task.name,"Secure the <em>system</em>",question[0],question[1].map((label,i)=>({label,action:b=>{
   if(i===question[2]){
-   task.done=true;state.shards++;state.xp+=50;state.integrity=Math.min(100,state.integrity+12);state.threat=Math.max(0,state.threat-1);$("modalFeedback").textContent="✓ Correct. Evidence preserved. Defensive operation complete. +50 XP / +12 integrity.";[...$("modalChoices").children].forEach(x=>x.disabled=true);updateHUD();setIntel(task.name+" secured. Grid integrity restored.");setTimeout(()=>{$("modal").classList.add("hidden");if(state.shards===state.tasks.length)finalScan()},1000);
+   task.done=true;state.shards++;state.xp+=50;state.integrity=Math.min(100,state.integrity+12);state.threat=Math.max(0,state.threat-1);$("modalFeedback").textContent="✓ Correct. Evidence preserved. Defensive operation complete. +50 XP / +12 integrity.";[...$("modalChoices").children].forEach(x=>x.disabled=true);updateHUD();setIntel(task.name+" secured. Grid integrity restored.");
+   taskCloseTimer=setTimeout(()=>{$("modal").classList.add("hidden");if(state.shards===state.tasks.length)finalScan()},1000);
   }else{$("modalFeedback").textContent="Not the safest choice. Think: preserve evidence, verify access, and contain carefully."}
  }})));
 }
 function openMeeting(){
+ if(!state.running||state.paused||dialogOpen()||state.meetingUsed)return;
  if(state.shards<state.tasks.length){toast("Complete every defensive operation before calling the final meeting.");return}
  finalScan();
 }
@@ -116,6 +122,7 @@ function finalScan(){
  const options=state.crew.map(c=>({label:"Question "+c.name,action:b=>{
   [...$("modalChoices").children].forEach(x=>x.disabled=true);
   if(c.name===CREW[state.rogue]){
+   state.meetingUsed=true;
    state.xp+=100;state.wins++;state.integrity=Math.min(100,state.integrity+10);$("modalFeedback").textContent="✓ ROGUE SIGNAL CONFIRMED. The Soul Grid is safe for now. +100 XP.";
    b.style.borderColor="#65d9d2";setIntel("Mission clear: "+c.name+" was the rogue signal. You contained the anomaly without harming the crew.");
    const next=document.createElement("button");next.textContent=state.map<MAPS.length-1?"UNLOCK NEXT CHAPTER →":"PLAY CAMPAIGN AGAIN";next.onclick=()=>{if(state.map<MAPS.length-1)state.map++;else state.map=0;startMission()};$("modalChoices").appendChild(next);
@@ -135,20 +142,49 @@ function openMapIntel(){
  openDialog("TACTICAL MAP INTEL","Sector <em>readout</em>","Unsecured stations: "+(t||"none")+". The small map in the lower-right corner shows crew, stations, and your position.",[{label:"CLOSE INTEL",action:()=>$("modal").classList.add("hidden")}]);
 }
 function startMission(){
+ clearTimeout(taskCloseTimer);
+ cancelAnimationFrame(frameId);
+ state.keys={};
  $("modal").classList.add("hidden");$("intro").classList.add("hidden");$("game").classList.remove("hidden");
  $("chapterLabel").textContent=MAPS[state.map].chapter;$("missionTitle").innerHTML=MAPS[state.map].title.replace(" "," <em>");$("missionSub").textContent=MAPS[state.map].subtitle;
- resetMission();state.running=true;state.paused=false;requestAnimationFrame(tick);
+ resetMission();state.running=true;state.paused=false;frameId=requestAnimationFrame(tick);
+}
+function resumeGame(){
+ state.paused=false;
+ $("modal").classList.add("hidden");
+ frameId=requestAnimationFrame(tick);
 }
 function pauseGame(){
- if(!state.running)return;
- state.paused=!state.paused;
- if(state.paused){openDialog("SYSTEM PAUSED","Take a <em>breath.</em>","The simulation is paused. Resume when you are ready.",[{label:"RESUME SIMULATION",action:()=>{state.paused=false;$("modal").classList.add("hidden");requestAnimationFrame(tick)}},{label:"RESTART CHAPTER",action:()=>startMission()},{label:"EXIT TO TITLE",action:()=>{state.running=false;$("modal").classList.add("hidden");$("game").classList.add("hidden");$("intro").classList.remove("hidden")}}]);}
+ state.paused=true;
+ cancelAnimationFrame(frameId);
+ openDialog("SYSTEM PAUSED","Take a <em>breath.</em>","The simulation is paused. Resume when you are ready.",[{label:"RESUME SIMULATION",action:resumeGame},{label:"RESTART CHAPTER",action:startMission},{label:"EXIT TO TITLE",action:()=>{state.paused=false;state.running=false;$("modal").classList.add("hidden");$("game").classList.add("hidden");$("intro").classList.remove("hidden")}}]);
+}
+function closeDialog(){
+ if(!state.running||state.meetingUsed)return;
+ if(state.paused){resumeGame();return}
+ clearTimeout(taskCloseTimer);
+ $("modal").classList.add("hidden");
 }
 $("startBtn").onclick=()=>{state.operator=($("operatorName").value.trim().toUpperCase()||"KAGE_07").replace(/[^A-Z0-9_]/g,"").slice(0,14);state.difficulty=$("difficulty").value;state.map=0;startMission()};
-$("interactBtn").onclick=interact;$("meetingBtn").onclick=openMeeting;$("journalBtn").onclick=openJournal;$("mapBtn").onclick=openMapIntel;
-$("closeModal").onclick=()=>{if(!state.paused)$("modal").classList.add("hidden")};
-window.addEventListener("keydown",e=>{const key=e.key;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(key))e.preventDefault();if(key==="Escape"){pauseGame();return}state.keys[key]=true;if(key.toLowerCase()==="e")interact();if(key.toLowerCase()==="r")openMeeting()});
+$("interactBtn").onclick=interact;$("meetingBtn").onclick=openMeeting;
+$("journalBtn").onclick=()=>{if(state.running&&!dialogOpen())openJournal()};
+$("mapBtn").onclick=()=>{if(state.running&&!dialogOpen())openMapIntel()};
+$("closeModal").onclick=closeDialog;
+window.addEventListener("keydown",e=>{
+ if(!state.running||state.meetingUsed)return;
+ const key=e.key;
+ if(key==="Escape"&&!e.repeat){
+  if(dialogOpen())closeDialog();else pauseGame();
+  return;
+ }
+ if(dialogOpen()||e.target.matches("input, select, textarea, button, [contenteditable]"))return;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(key))e.preventDefault();
+ state.keys[key]=true;
+ if(!e.repeat&&key.toLowerCase()==="e")interact();
+ if(!e.repeat&&key.toLowerCase()==="r")openMeeting();
+});
 window.addEventListener("keyup",e=>state.keys[e.key]=false);
+window.addEventListener("blur",()=>{state.keys={}});
 $("soundBtn").onclick=()=>toast("Audio is not included in this offline build. Sound toggle reserved for a future update.");
 resetMission();
 })();
