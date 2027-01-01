@@ -1,5 +1,9 @@
 # SOUL//SIGNAL — Ghost Protocol: Afterimage (Build 2.0)
 
+**[Play in your browser](https://sardermdasif20.github.io/Soul-Signal/)**
+
+[![The title screen](docs/title.jpg)](https://sardermdasif20.github.io/Soul-Signal/)
+
 An original, browser-based, single-player cybersecurity social-deduction game. Explore a supernatural cyberpunk world, investigate crew signals, complete defensive security operations, collect clues, and identify a fictional rogue signal.
 
 ## What's new in Build 2.0
